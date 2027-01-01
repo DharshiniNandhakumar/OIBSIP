@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Temperature Converter</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #eef2f7; color: #1f2937; padding: 16px; }
+main { width: 100%; max-width: 380px; background: #fff; padding: 32px; border-radius: 12px; }
+h1 { font-size: 1.5rem; margin-bottom: 16px; text-align: center; }
+label { display: block; margin: 12px 0 4px; font-weight: bold; }
+input, select, button { width: 100%; padding: 12px; font-size: 1rem; border-radius: 8px; border: 1px solid #cbd5e1; }
+button { margin-top: 16px; background: #2563eb; color: #fff; border: none; cursor: pointer; }
+#output { margin-top: 16px; text-align: center; line-height: 1.8; }
+.error { color: #b91c1c; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Temperature Converter</h1>
+  <form id="form" novalidate>
+    <label for="value">Temperature</label>
+    <input id="value" type="text" placeholder="e.g. 37">
+    <label for="unit">Input unit</label>
+    <select id="unit">
+      <option value="C">Celsius</option>
+      <option value="F">Fahrenheit</option>
+      <option value="K">Kelvin</option>
+    </select>
+    <button type="submit">Convert</button>
+  </form>
+  <div id="output" aria-live="polite"></div>
+</main>
+<script>
+const form = document.getElementById('form');
+const output = document.getElementById('output');
+
+function show(message, isError) {
+  output.className = isError ? 'error' : '';
+  output.innerHTML = message;
+}
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const text = document.getElementById('value').value.trim();
+  const value = Number(text);
+  if (text === '' || !Number.isFinite(value)) {
+    show('Please enter a valid number.', true);
+    return;
+  }
+  const unit = document.getElementById('unit').value;
+  let c = value;
+  if (unit === 'F') c = (value - 32) * 5 / 9;
+  if (unit === 'K') c = value - 273.15;
+  if (c < -273.15 - 1e-9) {
+    show('That is below absolute zero, which is not possible.', true);
+    return;
+  }
+  const f = c * 9 / 5 + 32;
+  const k = c + 273.15;
+  show(`Celsius: ${c.toFixed(2)} °C<br>Fahrenheit: ${f.toFixed(2)} °F<br>Kelvin: ${k.toFixed(2)} K`, false);
+});
+</script>
+</body>
+</html>
